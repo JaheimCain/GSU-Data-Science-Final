@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Facial Recognition UI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>Facial Recognition Dashboard</h1>
+  <p>Emotion-aware facial recognition system</p>
+
+  <div class="card">
+    <h2>Recognition Panel</h2>
+
+    <div class="row">
+      <div class="box">
+        <div class="upload" id="uploadBox">
+          Upload Face Image
+        </div>
+        <input type="file" id="fileInput" hidden>
+        <button class="button" onclick="simulateRecognition()">Run Recognition</button>
+      </div>
+
+      <div class="box">
+        <h3>Best Match</h3>
+        <p id="bestMatch">None</p>
+
+        <p>Similarity Score: <span id="scoreText">0.00</span></p>
+        <div class="progress">
+          <div class="progress-bar" id="scoreBar"></div>
+        </div>
+
+        <h4>Top Candidates</h4>
+        <div id="candidates"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Dataset Overview</h2>
+    <div id="dataset"></div>
+  </div>
+
+  <div class="card">
+    <h2>Workflow</h2>
+    <ul>
+      <li>Upload image</li>
+      <li>Detect facial landmarks (eyes, nose, mouth)</li>
+      <li>Analyze emotion variations</li>
+      <li>Compare with dataset (KNN)</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const emotions = ["Happy", "Sad", "Neutral", "Angry", "Fear", "Disgust", "Surprise"];
+
+  const datasetDiv = document.getElementById("dataset");
+
+  emotions.forEach(e => {
+    const div = document.createElement("div");
+    div.innerHTML = `
+      <strong>${e}</strong> (50 images)
+      <div class="dataset-bar"></div>
+    `;
+    datasetDiv.appendChild(div);
+  });
+
+  document.getElementById("uploadBox").onclick = () => {
+    document.getElementById("fileInput").click();
+  };
+
+  function simulateRecognition() {
+    const names = ["Subject A", "Subject B", "Subject C"];
+
+    const scores = names.map(name => ({
+      name,
+      score: Math.random().toFixed(2)
+    }));
+
+    scores.sort((a, b) => b.score - a.score);
+
+    const best = scores[0];
+
+    document.getElementById("bestMatch").innerText = best.name;
+    document.getElementById("scoreText").innerText = best.score;
+
+    document.getElementById("scoreBar").style.width = (best.score * 100) + "%";
+
+    const container = document.getElementById("candidates");
+    container.innerHTML = "";
+
+    scores.forEach(s => {
+      const div = document.createElement("div");
+      div.innerHTML = `
+        ${s.name} - ${s.score}
+        <div class="progress">
+          <div class="progress-bar" style="width:${s.score * 100}%"></div>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+</script>
+
+</body>
+</html>
