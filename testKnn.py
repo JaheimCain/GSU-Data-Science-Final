@@ -297,37 +297,6 @@ def test_ensemble():
     report_results('Ensemble (KNN + Decision Tree + SVM)', test_labels, y_pred)
 
 
-def test_stratified_cv():
-    train_features = TRAIN_X
-    train_labels = TRAIN_Y
-
-    cv_knn = make_pipeline(
-        StandardScaler(),
-        KNeighborsClassifier(n_neighbors=find_best_knn_k(StandardScaler().fit_transform(train_features), train_labels), metric='euclidean')
-    )
-    cv_dt = DecisionTreeClassifier(random_state=0)
-    cv_svm = make_pipeline(
-        StandardScaler(),
-        SVC(C=10, kernel='rbf', gamma='scale', probability=True, random_state=0)
-    )
-
-    best_k = find_best_knn_k(StandardScaler().fit_transform(train_features), train_labels)
-    cv_stack = StackingClassifier(
-        estimators=[
-            ('knn', make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=best_k, metric='euclidean'))),
-            ('dt', DecisionTreeClassifier(random_state=0)),
-            ('svm', make_pipeline(StandardScaler(), SVC(C=10, kernel='rbf', gamma='scale', probability=True, random_state=0))),
-        ],
-        final_estimator=LogisticRegression(max_iter=2000),
-        stack_method='predict_proba',
-        n_jobs=-1,
-    )
-
-    report_cross_validation('KNN', cv_knn, train_features, train_labels)
-    report_cross_validation('Decision Tree', cv_dt, train_features, train_labels)
-    report_cross_validation('SVM', cv_svm, train_features, train_labels)
-    report_cross_validation('Stacking (KNN + Decision Tree + SVM)', cv_stack, train_features, train_labels)
-
 
 def test_stacking_model():
     train_features = TRAIN_X
@@ -353,7 +322,6 @@ def test_stacking_model():
 
 
 if __name__ == "__main__":
-    test_stratified_cv()
     test_knn()
     test_decision_tree()
     test_svm()
